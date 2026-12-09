@@ -43,7 +43,7 @@
   <script>document.documentElement.classList.add("js-cascade");</script>
 
   <!-- Custom Stylesheet with Reference Fonts & Kerala Kasavu Palette -->
-  <link rel="stylesheet" href="styles.css?v=20261206o" />
+  <link rel="stylesheet" href="styles.css?v=20261209a" />
 </head>
 <body class="relative min-h-screen">
 
@@ -217,34 +217,26 @@
     </div>
   </header>
 
-  <!-- 3. HERO SECTION (Styled exactly to user's reference with enhancements) -->
-  <section id="hero" class="relative pt-28 pb-20 md:pt-32 md:pb-28 px-4 overflow-hidden bg-gradient-to-b from-rose-100/60 via-rose-50/40 to-transparent">
+  <!-- 3. HERO SECTION (Styled exactly to user's reference; mobile photo-first order, desktop untouched) -->
+  <section id="hero" class="relative pt-24 pb-16 sm:pt-28 sm:pb-20 lg:pt-32 lg:pb-28 px-4 overflow-hidden bg-gradient-to-b from-rose-100/60 via-rose-50/40 to-transparent">
     <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
       
-      <!-- Left Column: Copy & Headings -->
-      <div class="lg:col-span-7 text-center lg:text-left">
+      <!-- Left Column (Desktop) / Second Block (Mobile): Copy & Headings -->
+      <div class="order-2 lg:order-1 lg:col-span-7 text-center lg:text-left">
         
-        <!-- Eyebrow: Section eyebrow in DM Sans + Malayalam greeting in Noto Serif Malayalam -->
+        <!-- Eyebrow: Section eyebrow in DM Sans -->
         <div class="hero-cascade-1 hero-anim-1">
-          <p class="font-sans text-xs uppercase tracking-[2.5px] font-bold text-amber-900 mb-2 flex items-center justify-center lg:justify-start">
+          <p class="font-sans text-xs uppercase tracking-[2.5px] font-bold text-amber-900 mb-3 flex items-center justify-center lg:justify-start">
             Wedding Invitation
-          </p>
-          <p class="font-malayalam text-amber-900 text-sm font-semibold mb-3">
-            സ്നേഹത്തിന്റെ മംഗള സുദിനം
           </p>
         </div>
 
         <div class="hero-cascade-2 hero-anim-2">
           <!-- Main Title: Art-directed editorial serif hierarchy -->
-          <h1 class="font-serif hero-couple-name mb-3">
+          <h1 class="font-serif hero-couple-name mb-4">
             <span class="hero-name-line block whitespace-nowrap"><span class="hero-honorific">Dr.</span> <span class="hero-given-name">Amrutha</span> <span class="hero-ampersand">&amp;</span></span>
             <span class="hero-name-line block whitespace-nowrap"><span class="hero-honorific">Dr.</span> <span class="hero-given-name">Shibin Dev</span></span>
           </h1>
-
-          <!-- Hero Subtitle in Noto Serif Malayalam -->
-          <p class="font-malayalam text-lg sm:text-2xl text-rose-950 font-bold my-3">
-            അമൃത &amp; ഷിബിൻ ദേവ്
-          </p>
         </div>
 
         <!-- Hero Date Plaque -->
@@ -253,7 +245,7 @@
           <div class="text-left min-w-0">
             <b class="font-serif text-xl sm:text-2xl font-semibold text-stone-900 block leading-tight">January 2027</b>
             <small class="font-sans text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest text-stone-500 font-medium block">Sunday · 11:45 AM – 12:30 PM</small>
-            <span class="text-xs font-malayalam text-amber-900 block font-semibold mt-1">ഷിഫ ഓഡിറ്റോറിയം, ചെത്തല്ലൂർ</span>
+            <span class="text-xs font-sans text-amber-900 block font-semibold mt-1">Shifa Auditorium, Chethalloor</span>
           </div>
         </div>
 
@@ -274,15 +266,15 @@
 
       </div>
 
-      <!-- Right Column: Polaroid Portrait Frame with Tilted Romantic Quote -->
-      <div class="hero-cascade-photo hero-photo-anim lg:col-span-5 flex flex-col items-center justify-center">
+      <!-- Right Column (Desktop) / First Block (Mobile): Polaroid Portrait Frame with Tilted Romantic Quote -->
+      <div class="order-1 lg:order-2 hero-cascade-photo hero-photo-anim lg:col-span-5 flex flex-col items-center justify-center pb-5 sm:pb-4 lg:pb-0">
         
         <!-- Tilted Romantic Calligraphy Quote in Great Vibes -->
-        <p class="tilted-romantic-quote text-rose-950 mb-3 text-center">
+        <p class="tilted-romantic-quote text-rose-950 mb-2.5 sm:mb-3 text-center">
           "Together, always"
         </p>
 
-        <div class="relative w-full max-w-[310px] sm:max-w-[360px] lg:max-w-[380px] mx-auto">
+        <div class="relative w-full max-w-[285px] sm:max-w-[345px] lg:max-w-[380px] mx-auto">
           
           <!-- Polaroid Frame (Guaranteed Photo Display) -->
           <div class="polaroid-frame cursor-pointer" role="button" tabindex="0" aria-label="View portrait of Dr Amrutha and Dr Shibin Dev" onclick="openLightbox('assets/couple-ivory.jpg', 'Dr Amrutha & Dr Shibin Dev')">
@@ -321,7 +313,7 @@
       </div>
 
       <!-- Centered Lovable-Style Invitation Card -->
-      <div class="bg-white/85 backdrop-blur-md border border-amber-200/90 rounded-2xl sm:rounded-3xl p-5 sm:p-10 md:p-14 shadow-lg shadow-amber-950/5 relative overflow-hidden max-w-3xl mx-auto text-center mb-12">
+      <div class="bg-white/85 backdrop-blur-md border border-amber-200/90 rounded-2xl sm:rounded-3xl p-5 sm:p-10 md:p-14 shadow-lg shadow-amber-950/5 relative overflow-hidden max-w-3xl mx-auto text-center">
         
         <!-- Interactive Royal Medallion Heart Emblem -->
         <button
@@ -373,13 +365,10 @@
           <h3 class="font-serif text-3xl sm:text-5xl font-medium text-stone-900 tracking-tight">
             Dr Shibin Dev
           </h3>
-          <p class="font-malayalam text-lg sm:text-xl text-rose-950 font-bold pt-2">
-            അമൃത &amp; ഷിബിൻ
-          </p>
         </div>
 
         <!-- Bilingual Invitation Message -->
-        <div class="my-8 max-w-xl mx-auto space-y-3">
+        <div class="my-7 sm:my-8 max-w-xl mx-auto space-y-3">
           <p class="font-malayalam text-base sm:text-lg text-stone-800 font-medium leading-relaxed">
             "ഞങ്ങളുടെ ജീവിതത്തിലെ ഈ ശുഭനിമിഷത്തിൽ പങ്കുചേരാനും അനുഗ്രഹിക്കാനും താങ്കളെയും കുടുംബത്തെയും ഹൃദയപൂർവ്വം ക്ഷണിക്കുന്നു."
           </p>
@@ -388,52 +377,14 @@
           </p>
         </div>
 
-        <!-- 3-Column Essential Program Bar -->
-        <div class="border-t border-b border-amber-200/80 py-5 my-8 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center font-sans">
-          <div class="p-2">
-            <span class="text-[10px] uppercase tracking-widest text-amber-800 font-bold block mb-1">DATE</span>
-            <p class="font-serif text-lg font-semibold text-stone-900 leading-tight">Sunday, 24 Jan 2027</p>
-            <span class="text-xs font-malayalam text-rose-900 block font-medium mt-0.5">2027 ജനുവരി 24</span>
-          </div>
-          <div class="p-2 border-t sm:border-t-0 sm:border-l sm:border-r border-amber-200/80">
-            <span class="text-[10px] uppercase tracking-widest text-amber-800 font-bold block mb-1">MUHURTHAM</span>
-            <p class="font-serif text-lg font-semibold text-stone-900 leading-tight">11:45 AM – 12:30 PM</p>
-            <span class="text-xs font-malayalam text-rose-900 block font-medium mt-0.5">ശുഭ മുഹൂർത്തം</span>
-          </div>
-          <div class="p-2 border-t sm:border-t-0 border-amber-200/80">
-            <span class="text-[10px] uppercase tracking-widest text-amber-800 font-bold block mb-1">VENUE</span>
-            <p class="font-serif text-lg font-semibold text-stone-900 leading-tight">Shifa Auditorium</p>
-            <span class="text-xs text-stone-500 block mt-0.5">Chethalloor, Palakkad</span>
-          </div>
-        </div>
-
-<!-- Script Signature -->
-        <div class="mt-6 text-center">
+        <!-- Script Signature -->
+        <div class="mt-6 pt-6 border-t border-amber-200/70 max-w-xs mx-auto text-center">
           <p class="font-serif italic text-xs text-stone-500 mb-1">With love &amp; respect,</p>
           <p class="font-script text-3xl sm:text-4xl text-rose-950">
             Amrutha &amp; Shibin
           </p>
         </div>
 
-      </div>
-
-      <!-- Heritage Balcony Showcase Card -->
-      <div class="rounded-2xl overflow-hidden luxury-card border border-amber-300/60 shadow-lg grid grid-cols-1 md:grid-cols-12 items-stretch">
-        <div class="md:col-span-5 h-72 sm:h-80 md:h-auto md:min-h-[320px] overflow-hidden cursor-pointer bg-stone-100" role="button" tabindex="0" aria-label="View Chethalloor traditions photo" onclick="openLightbox('assets/couple-heritage.jpg', 'Sacred Rituals • പരമ്പരാഗത തനിമയിൽ')">
-          <img decoding="async" src="assets/couple-heritage.jpg" alt="Heritage Moments at Chethalloor" class="w-full h-full object-cover object-[center_25%] hover:scale-105 transition-transform duration-700" />
-        </div>
-        <div class="md:col-span-7 p-5 sm:p-8 flex flex-col justify-center">
-          <span class="font-sans text-xs uppercase tracking-widest text-amber-800 font-bold block mb-1">KERALA HERITAGE</span>
-          <h3 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 mb-1">Sacred Rituals</h3>
-          <p class="font-malayalam text-rose-900 font-bold text-base mb-3">പരമ്പരാഗത തനിമയിൽ</p>
-          <p class="font-serif text-stone-600 text-base leading-relaxed mb-4">
-            Jasmine garlands, the warm nilavilakku, and age-old rituals shared with family.
-          </p>
-          <span class="font-sans inline-flex items-center gap-1.5 text-xs font-semibold text-amber-900 tracking-wider">
-            <svg class="w-3.5 h-3.5 text-amber-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6 4.5 2.3 7.1L12 16.5l-6.3 4.5 2.3-7.1-6-4.5h7.6z"/></svg>
-            <span>Traditional Kerala Wedding</span>
-          </span>
-        </div>
       </div>
 
     </div>
@@ -561,12 +512,9 @@
             </div>
 
             <!-- Title -->
-            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight mb-6">
               Wedding Ceremony
             </h3>
-            <p class="font-malayalam text-rose-950 font-bold text-sm sm:text-base mb-6">
-              വിവാഹ മംഗള കർമ്മങ്ങൾ
-            </p>
 
             <!-- Clean & Professional Program Schedule -->
             <div class="space-y-3.5 font-sans text-xs sm:text-sm border-t border-b border-amber-200/70 py-5 mb-6">
@@ -610,12 +558,9 @@
             </div>
 
             <!-- Title -->
-            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight mb-6">
               Wedding Reception
             </h3>
-            <p class="font-malayalam text-rose-950 font-bold text-sm sm:text-base mb-6">
-              വിവാഹ സൽക്കാര ചടങ്ങ്
-            </p>
 
             <!-- Clean & Professional Program Schedule -->
             <div class="space-y-3.5 font-sans text-xs sm:text-sm border-t border-b border-rose-200/70 py-5 mb-6">
@@ -654,11 +599,8 @@
     <div class="max-w-5xl mx-auto">
       
       <div class="text-center mb-8">
-        <span class="font-sans text-xs uppercase tracking-[2.5px] text-amber-800 font-bold block mb-1">
+        <span class="font-sans text-xs uppercase tracking-[2.5px] text-amber-800 font-bold block mb-1.5">
           DIRECTIONS
-        </span>
-        <span class="font-malayalam text-xs text-amber-900 font-semibold block mb-2">
-          കല്യാണ വേദി
         </span>
         <h2 class="font-serif text-3xl sm:text-5xl font-medium text-stone-900">
           Venues
@@ -692,8 +634,7 @@
             <div class="p-5 sm:p-8 lg:p-10 flex flex-col justify-between">
               <div>
                 <span class="font-sans text-xs uppercase tracking-widest text-amber-700 font-bold block mb-1">Ceremony Venue</span>
-                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 mb-2 venue-name">Shifa Auditorium</h3>
-                <p class="font-malayalam text-sm text-rose-900 font-bold mb-4 venue-tagline">ചെത്തല്ലൂർ, പാലക്കാട്</p>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 mb-3 venue-name">Shifa Auditorium</h3>
                 
                 <p class="font-sans text-sm text-stone-700 leading-relaxed mb-6 venue-address">
                   Chethallur - Poovathani Road, Chethalloor, Thachanattukara, Kerala 678583
@@ -749,8 +690,7 @@
             <div class="p-5 sm:p-8 lg:p-10 flex flex-col justify-between">
               <div>
                 <span class="font-sans text-xs uppercase tracking-widest text-amber-700 font-bold block mb-1">Reception Venue</span>
-                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 mb-2 reception-venue-name">Silver Palace Convention Centre</h3>
-                <p class="font-malayalam text-sm text-rose-900 font-bold mb-4 reception-venue-tagline">വെള്ളിപറമ്പ്, കോഴിക്കോട്</p>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 mb-3 reception-venue-name">Silver Palace Convention Centre</h3>
                 
                 <p class="font-sans text-sm text-stone-700 leading-relaxed mb-6 reception-venue-address">
                   7V94+Q3P, Velliparamba, Kozhikode, Kerala 673008
@@ -945,27 +885,27 @@
   </section>
 
   <!-- 8. OUR WEDDING PALETTE (Editorial Swatches) -->
-  <section id="palette" class="scroll-cascade wedding-palette-section py-16 sm:py-24 px-4 relative overflow-hidden">
-    <div class="max-w-5xl mx-auto relative z-10">
+  <section id="palette" class="scroll-cascade wedding-palette-section relative overflow-hidden">
+    <div class="max-w-4xl mx-auto relative z-10">
 
       <!-- Section Header -->
-      <div class="palette-header text-center max-w-xl mx-auto mb-10 sm:mb-12">
-        <span class="font-sans text-[11px] uppercase tracking-[2.8px] text-amber-800 font-semibold block mb-1.5">
+      <div class="palette-header text-center max-w-xl mx-auto">
+        <span class="palette-eyebrow font-sans uppercase text-amber-800 font-semibold block">
           COLOUR STORY
         </span>
-        <h2 class="font-serif text-3xl sm:text-5xl font-medium text-stone-900 mb-2">
+        <h2 class="palette-title font-serif font-medium text-stone-900">
           Our Wedding Palette
         </h2>
-        <p class="font-serif italic text-stone-600 text-sm sm:text-base">
+        <p class="palette-subtitle font-serif italic text-stone-600">
           Eight beautiful shades, one timeless celebration.
         </p>
       </div>
 
-      <!-- 4x2 Desktop / 2-Column Mobile Swatch Arrangement (populated via initWeddingPalette) -->
-      <div id="palette-grid" class="palette-grid grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-8 sm:gap-x-8 sm:gap-y-10 max-w-4xl mx-auto"></div>
+      <!-- 2x4 Mobile / 4x2 Tablet & Desktop Swatch Arrangement (populated via initWeddingPalette) -->
+      <div id="palette-grid" class="palette-grid mx-auto"></div>
 
-      <!-- Refined Selected Shade & Copy HEX Bar -->
-      <div class="palette-selection-wrap mt-9 sm:mt-11 flex justify-center">
+      <!-- Compact Selected Shade & Copy HEX Bar -->
+      <div class="palette-selection-wrap flex justify-center">
         <div id="palette-selection-bar" class="palette-selection-bar" role="status" aria-live="polite">
           <span id="palette-selected-dot" class="palette-selected-dot" style="background-color: #A67C52;" aria-hidden="true"></span>
           <div class="palette-selected-meta min-w-0">
@@ -997,10 +937,7 @@
       <h2 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal text-stone-900 mb-2 leading-tight">
         Celebrate with us
       </h2>
-      <p class="font-script text-4xl sm:text-5xl text-amber-700 mb-2">Amrutha &amp; Shibin</p>
-      <p class="font-malayalam text-lg sm:text-xl text-amber-900 font-semibold mb-4">
-        നിങ്ങളെ ഏവരെയും സ്നേഹപൂർവ്വം കാത്തിരിക്കുന്നു
-      </p>
+      <p class="font-script text-4xl sm:text-5xl text-amber-700 mb-5">Amrutha &amp; Shibin</p>
 
       <!-- Mirror Portrait Highlight -->
       <div class="my-6 max-w-[270px] sm:max-w-sm mx-auto rounded-2xl overflow-hidden shadow-xl border-2 border-amber-300/80 cursor-pointer bg-stone-100" role="button" tabindex="0" aria-label="View portrait of Amrutha and Shibin" onclick="openLightbox('assets/couple-mirror.jpg', 'Amrutha & Shibin')">
@@ -1008,7 +945,7 @@
       </div>
 
       <p class="font-sans text-[11px] sm:text-xs uppercase tracking-[2px] sm:tracking-[4px] text-stone-500 font-medium">
-        Sunday · 24 January 2027 · Chethalloor
+        Sunday · 24 January 2027
       </p>
 
       <div class="mt-6 flex justify-center">
@@ -1027,11 +964,8 @@
       <div class="brand-monogram footer-monogram mx-auto mb-3" aria-label="Amrutha and Shibin Monogram">
         <span class="monogram-text"><span class="mono-a">A</span><span class="mono-amp">&amp;</span><span class="mono-s">S</span></span>
       </div>
-      <p class="font-serif text-2xl sm:text-3xl text-stone-900 font-medium mb-1">
+      <p class="font-serif text-2xl sm:text-3xl text-stone-900 font-medium mb-5">
         Dr Amrutha &amp; Dr Shibin Dev
-      </p>
-      <p class="font-malayalam text-amber-900 text-sm mb-6 font-semibold">
-        ഹൃദയപൂർവ്വം · With Gratitude
       </p>
 
       <div class="font-sans pt-4 border-t border-amber-200/70 text-xs text-stone-500">

@@ -112,7 +112,6 @@ function populateCoupleDetails(config) {
   // Venue (Chethalloor Wedding Ceremony)
   if (config.venue) {
     setText(".venue-name", config.venue.name);
-    setText(".venue-tagline", config.venue.tagline);
     setText(".venue-address", config.venue.address);
     setText(".venue-district", config.venue.district);
     setText(".venue-airport", config.venue.airportDistance);
@@ -139,7 +138,6 @@ function populateCoupleDetails(config) {
   // Reception (Kozhikode Wedding Reception)
   if (config.reception) {
     setText(".reception-venue-name", config.reception.venueName);
-    setText(".reception-venue-tagline", `${config.reception.venueNameMalayalam || config.reception.venueName} · ${config.reception.localityMalayalam || config.reception.city}`);
     setText(".reception-venue-address", config.reception.venueAddress);
 
     const mapFrameReception = document.getElementById("google-map-frame-reception");
@@ -1499,11 +1497,9 @@ function initScrollCascade() {
       }
     }
 
-    // 1. Invitation Section: Header children, Royal Card inner beats, Heritage Photo + Text Column
+    // 1. Invitation Section: Header children & Royal Card inner beats
     registerTarget(document.querySelector("#invitation .max-w-2xl"), "group");
     registerTarget(document.querySelector("#invitation .max-w-5xl > div.bg-white\\/85"), "group");
-    registerTarget(document.querySelector("#invitation .luxury-card"), "scale");
-    registerTarget(document.querySelector("#invitation .luxury-card .md\\:col-span-7"), "group");
 
     // 2. Ceremony Section: Header children, Countdown (inner tile stagger), 3 Detail Cards individually
     registerTarget(document.querySelector("#ceremony .text-center"), "group");
@@ -1543,7 +1539,6 @@ function initScrollCascade() {
     registerTarget(document.querySelector("#closing .max-w-3xl > p:first-child"));
     registerTarget(document.querySelector("#closing h2"));
     registerTarget(document.querySelector("#closing .font-script"));
-    registerTarget(document.querySelector("#closing .font-malayalam"));
     registerTarget(document.querySelector("#closing .my-6"), "scale");
     registerTarget(document.querySelector("#closing .max-w-3xl > p.tracking-\\[2px\\], #closing .max-w-3xl > p.uppercase:last-of-type"));
     registerTarget(document.querySelector("#closing .btn-open-share"));
