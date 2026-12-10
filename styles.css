@@ -29,6 +29,16 @@
   --cascade-duration: 0.78s;
   --cascade-distance: 18px;
   --reveal-blur: 0px;
+  /* Falling Flower Petals Layer Palette */
+  --petal-blush: #F4B6C2;
+  --petal-cherry: #F7C8D0;
+  --petal-dusty-rose: #DFA0AD;
+  --petal-medium-rose: #CC8295;
+  --petal-mauve: #B96F86;
+  --petal-deep-cherry: #C65F7D;
+  --petal-peach: #F6D2BE;
+  --petal-ivory: #FFF1E6;
+  --petal-white: #FFF8F5;
 }
 
 @media (min-width: 768px) {
@@ -37,34 +47,6 @@
     --cascade-distance: 22px;
     --reveal-blur: 2px;
   }
-}
-
-/* Alternate Theme: Royal Ivory & Gold */
-body[data-theme="royal-gold"] {
-  --wine: #9a6700;
-  --deep: #2c2214;
-  --rose: #fdfbf7;
-  --blush: #fef7e6;
-  --gold: #b3820a;
-  --gold-dark: #8c6403;
-  --gold-light: #fef9e7;
-  --cream: #ffffff;
-  --ink: #2b2520;
-  --border-gold: rgba(179, 130, 10, 0.35);
-}
-
-/* Alternate Theme: Emerald Luxury */
-body[data-theme="emerald-luxury"] {
-  --wine: #134e38;
-  --deep: #0a2f22;
-  --rose: #f0fdf7;
-  --blush: #d1fae5;
-  --gold: #d97706;
-  --gold-dark: #b45309;
-  --gold-light: #fef3c7;
-  --cream: #ffffff;
-  --ink: #11281f;
-  --border-gold: rgba(19, 78, 56, 0.3);
 }
 
 /* ==========================================================================
@@ -185,22 +167,6 @@ section[id] {
     #b45309 25px
   );
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-/* Luxury Card */
-.luxury-card {
-  background: var(--cream);
-  border: 1px solid var(--border-gold);
-  border-radius: 1.25rem;
-  box-shadow: var(--shadow-luxury);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .luxury-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 40px rgba(136, 19, 55, 0.12);
-  }
 }
 
 /* ==========================================================================
@@ -392,7 +358,6 @@ section[id] {
   z-index: 10;
   animation: stamp-gentle-sway 7s ease-in-out infinite alternate;
   will-change: transform;
-  transform: translateZ(0);
 }
 
 @keyframes stamp-gentle-sway {
@@ -400,24 +365,12 @@ section[id] {
   to { transform: rotate(6deg); }
 }
 
-/* Continuous Falling Flower Petals Layer (Weighted 9-Shade Floral Palette & Layering) */
-:root {
-  --petal-blush: #F4B6C2;
-  --petal-cherry: #F7C8D0;
-  --petal-dusty-rose: #DFA0AD;
-  --petal-medium-rose: #CC8295;
-  --petal-mauve: #B96F86;
-  --petal-deep-cherry: #C65F7D;
-  --petal-peach: #F6D2BE;
-  --petal-ivory: #FFF1E6;
-  --petal-white: #FFF8F5;
-}
-
+/* Continuous Falling Flower Petals Layer */
 #petals-canvas {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   z-index: 30;
   opacity: 0.9;
@@ -438,21 +391,12 @@ section[id] {
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-/* Reference Hero Sequence: 0ms -> 80ms -> 160ms -> 260ms -> 340ms -> 420ms -> 500ms+ */
+/* Hero Sequence */
 .hero-cascade-1 > p:nth-child(1) {
   animation: hero-fade-up 0.9s var(--ease-soft) 0s both;
 }
-.hero-cascade-1 > p:nth-child(2) {
-  animation: hero-fade-up 0.9s var(--ease-soft) 0.08s both;
-}
 .hero-cascade-2 > h1 {
   animation: hero-fade-up 0.9s var(--ease-soft) 0.16s both;
-}
-.hero-cascade-2 > p:nth-of-type(1) {
-  animation: hero-fade-up 0.9s var(--ease-soft) 0.26s both;
-}
-.hero-cascade-2 > p:nth-of-type(2) {
-  animation: hero-fade-up 0.9s var(--ease-soft) 0.34s both;
 }
 .hero-cascade-3,
 .hero-anim-3 {
@@ -631,6 +575,12 @@ html.js-cascade .cascade-scale img {
 
 html.js-cascade .cascade-scale.revealed img {
   transform: scale(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.js-cascade .cascade-scale.revealed:hover img {
+    transform: scale(1.05);
+  }
 }
 
 /* Staggered Child Reveal System (Headings -> Subtitles -> Body -> Decorative -> Actions) */
@@ -968,6 +918,7 @@ footer svg.text-rose-500 {
 
 @media (hover: hover) and (pointer: fine) {
   .countdown-tile:hover {
+    animation: none;
     transform: translateY(-8px) scale(1.045);
     background: #ffffff;
     border-color: rgba(217, 119, 6, 0.7);
@@ -1047,7 +998,8 @@ footer svg.text-rose-500 {
     border-color: rgba(245, 158, 11, 0.6) !important;
     box-shadow: 0 20px 35px -5px rgba(0, 0, 0, 0.45), 0 0 25px rgba(245, 158, 11, 0.18) !important;
   }
-  .ceremony-detail-card:hover .ceremony-icon-badge {
+  .ceremony-detail-card:hover .ceremony-icon-badge,
+  html.js-cascade .ceremony-detail-card.revealed:hover .ceremony-icon-badge {
     transform: scale(1.18) rotate(-5deg);
     border-color: rgba(251, 191, 36, 0.85);
     box-shadow: 0 0 22px rgba(251, 191, 36, 0.45);
@@ -1173,35 +1125,6 @@ footer svg.text-rose-500 {
 
 .lightbox-next-btn {
   right: calc(50% - 3.35rem);
-}
-
-@media (max-height: 700px) and (max-width: 1023px) {
-  .mobile-sheet-inner {
-    padding: 0.65rem 0.9rem 0.85rem;
-    gap: 0.4rem;
-  }
-  .sheet-top-card {
-    padding: 0.55rem 0.75rem;
-  }
-  .mobile-sheet-link {
-    min-height: 44px;
-    padding: 0.38rem 0.65rem;
-  }
-  .mobile-sheet-link .link-title {
-    font-size: 1rem;
-  }
-  .mobile-sheet-footer {
-    margin-top: 0;
-    padding-top: 0.55rem;
-  }
-  .mobile-sheet-footer.gap-2\.5 {
-    gap: 0.4rem;
-  }
-  .sheet-action-primary,
-  .sheet-action-secondary {
-    min-height: 40px;
-    padding: 0.45rem 0.85rem;
-  }
 }
 
 @media (min-width: 640px) {
@@ -2611,8 +2534,7 @@ footer svg.text-rose-500 {
   cursor: grabbing;
 }
 
-.gallery-carousel-viewport:focus-within,
-.gallery-carousel-track:focus-visible {
+.gallery-carousel-viewport:focus-within {
   outline: none;
 }
 
@@ -2838,35 +2760,6 @@ footer svg.text-rose-500 {
   }
 }
 
-@media (max-height: 700px) and (max-width: 1023px) {
-  .mobile-sheet-inner {
-    padding: 0.65rem 0.9rem 0.85rem;
-    gap: 0.4rem;
-  }
-  .sheet-top-card {
-    padding: 0.55rem 0.75rem;
-  }
-  .mobile-sheet-link {
-    min-height: 44px;
-    padding: 0.38rem 0.65rem;
-  }
-  .mobile-sheet-link .link-title {
-    font-size: 1rem;
-  }
-  .mobile-sheet-footer {
-    margin-top: 0;
-    padding-top: 0.55rem;
-  }
-  .mobile-sheet-footer.gap-2\.5 {
-    gap: 0.4rem;
-  }
-  .sheet-action-primary,
-  .sheet-action-secondary {
-    min-height: 40px;
-    padding: 0.45rem 0.85rem;
-  }
-}
-
 @media (min-width: 640px) {
   body {
     font-size: 1.15rem;
@@ -2999,7 +2892,59 @@ footer svg.text-rose-500 {
   }
 }
 
+@media (max-height: 700px) and (max-width: 1023px) {
+  .mobile-sheet-inner {
+    padding: 0.65rem 0.9rem 0.85rem;
+    gap: 0.4rem;
+  }
+  .sheet-top-card {
+    padding: 0.55rem 0.75rem;
+  }
+  .mobile-sheet-link {
+    min-height: 44px;
+    padding: 0.38rem 0.65rem;
+  }
+  .mobile-sheet-link .link-title {
+    font-size: 1rem;
+  }
+  .mobile-sheet-footer {
+    margin-top: 0;
+    padding-top: 0.55rem;
+  }
+  .mobile-sheet-footer.gap-2\.5 {
+    gap: 0.4rem;
+  }
+  .sheet-action-primary,
+  .sheet-action-secondary {
+    min-height: 40px;
+    padding: 0.45rem 0.85rem;
+  }
+}
+
 @media (min-width: 1024px) {
+  .header-container {
+    padding: 0 1.25rem;
+    gap: 0.5rem;
+  }
+  .brand-title {
+    font-size: 1.1rem;
+  }
+  .desktop-nav {
+    display: flex;
+    gap: 0.15rem;
+  }
+  .desktop-nav .nav-item {
+    font-size: 0.75rem;
+    padding: 0.36rem 0.48rem;
+  }
+  .mobile-toggle-btn,
+  .mobile-nav-sheet {
+    display: none !important;
+  }
+  .hero-couple-name {
+    font-size: clamp(3.65rem, 5.3vw, 5.45rem);
+    line-height: 1.06;
+  }
   .gallery-carousel-shell {
     padding: 0 3.85rem;
   }
@@ -3067,32 +3012,6 @@ footer svg.text-rose-500 {
   }
   .palette-selected-name {
     font-size: 1rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .header-container {
-    padding: 0 1.25rem;
-    gap: 0.5rem;
-  }
-  .brand-title {
-    font-size: 1.1rem;
-  }
-  .desktop-nav {
-    display: flex;
-    gap: 0.15rem;
-  }
-  .desktop-nav .nav-item {
-    font-size: 0.75rem;
-    padding: 0.36rem 0.48rem;
-  }
-  .mobile-toggle-btn,
-  .mobile-nav-sheet {
-    display: none !important;
-  }
-  .hero-couple-name {
-    font-size: clamp(3.65rem, 5.3vw, 5.45rem);
-    line-height: 1.06;
   }
 }
 

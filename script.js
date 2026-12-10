@@ -39,6 +39,7 @@ function initInvitation() {
 
   // 11. Wedding Palette Swatches
   initWeddingPalette();
+  refreshScrollOffsets();
 
   // 12. Scroll Cascade Reveal
   initScrollCascade();
@@ -54,15 +55,7 @@ function initInvitation() {
  * Theme Setup
  */
 function initTheme(defaultTheme) {
-  const themeSelect = document.getElementById("theme-select");
   document.body.setAttribute("data-theme", defaultTheme);
-
-  if (themeSelect) {
-    themeSelect.value = defaultTheme;
-    themeSelect.addEventListener("change", (e) => {
-      document.body.setAttribute("data-theme", e.target.value);
-    });
-  }
 }
 
 /**
@@ -70,17 +63,7 @@ function initTheme(defaultTheme) {
  */
 function populateCoupleDetails(config) {
   const couple = config.couple || {};
-  const bride = couple.bride || {};
-  const groom = couple.groom || {};
-  const greetings = config.greetings || {};
 
-  // Names
-  setText(".bride-first-name", bride.firstName || "Amrutha");
-  setText(".groom-first-name", groom.firstName || "Shibin");
-  setText(".bride-full-name", bride.fullName || "Dr Amrutha");
-  setText(".groom-full-name", groom.fullName || "Dr Shibin Dev");
-  setText(".bride-malayalam-name", bride.malayalamName || "ഡോ. അമൃത");
-  setText(".groom-malayalam-name", groom.malayalamName || "ഡോ. ഷിബിൻ ദേവ്");
   if (couple.monogramHtml) {
     setHTML(".monogram-text", couple.monogramHtml);
     setHTML(".sheet-avatar-circle", couple.monogramHtml);
@@ -88,48 +71,22 @@ function populateCoupleDetails(config) {
     setText(".monogram-text", couple.monogram);
     setText(".sheet-avatar-circle", couple.monogram);
   }
-  setText(".monogram-ml", couple.monogramMalayalam || "അ & ഷി");
-  setText(".wedding-hashtag", couple.hashtag || "#AmruthaWedsShibin");
 
-  // Greetings & Malayalam Text
-  setText(".eyebrow-en", greetings.eyebrowEn || "");
-  setText(".eyebrow-ml", greetings.eyebrowMl || "സ്നേഹത്തിന്റെ മംഗള സുദിനം");
-  setText(".greetings-quote", greetings.invitationQuote || "");
-  setText(".greetings-malayalam", greetings.malayalamBlessing || "നിങ്ങളുടെ സ്നേഹവും പ്രാർത്ഥനകളും ഞങ്ങളുടെ പുത്തൻ ജീവിതത്തിന് വഴികാട്ടിയാകട്ടെ...");
-  setText(".greetings-signature", greetings.signatureEn || "With love, Amrutha & Shibin");
-  setText(".greetings-signature-ml", greetings.signatureMl || "");
-
-  // Photos
-  setImage(".bride-photo", bride.photo);
-  setImage(".groom-photo", groom.photo);
   setImage(".together-photo", couple.togetherPhoto);
-
-  // Dates
-  setText(".wedding-date-text", config.weddingDateFormatted || "Sunday, 24 January 2027");
-  setText(".wedding-date-ml", config.weddingDateMalayalam || "2027 ജനുവരി 24, ഞായറാഴ്ച");
-  setText(".muhurtham-time-text", config.muhurthamTime || "11:45 AM – 12:30 PM");
 
   // Venue (Chethalloor Wedding Ceremony)
   if (config.venue) {
     setText(".venue-name", config.venue.name);
     setText(".venue-address", config.venue.address);
-    setText(".venue-district", config.venue.district);
     setText(".venue-airport", config.venue.airportDistance);
     setText(".venue-railway", config.venue.railwayDistance);
-    const helplineEl = document.querySelector(".venue-helpline");
-    if (helplineEl) {
-      helplineEl.textContent = `${config.venue.helplineName}: ${config.venue.helplinePhone}`;
-      if (helplineEl.tagName === "A") {
-        helplineEl.href = `tel:${config.venue.helplinePhone.replace(/\s+/g, "")}`;
-      }
-    }
 
-    const mapFrameWedding = document.getElementById("google-map-frame-wedding") || document.getElementById("google-map-frame");
-    if (mapFrameWedding && config.venue.googleMapsEmbedUrl) {
+    const mapFrameWedding = document.getElementById("google-map-frame-wedding");
+    if (mapFrameWedding && config.venue.googleMapsEmbedUrl && mapFrameWedding.getAttribute("src") !== config.venue.googleMapsEmbedUrl) {
       mapFrameWedding.src = config.venue.googleMapsEmbedUrl;
     }
 
-    const directionsBtnWedding = document.getElementById("btn-directions-wedding") || document.getElementById("btn-directions");
+    const directionsBtnWedding = document.getElementById("btn-directions-wedding");
     if (directionsBtnWedding && config.venue.directionsUrl) {
       directionsBtnWedding.href = config.venue.directionsUrl;
     }
@@ -139,9 +96,11 @@ function populateCoupleDetails(config) {
   if (config.reception) {
     setText(".reception-venue-name", config.reception.venueName);
     setText(".reception-venue-address", config.reception.venueAddress);
+    setText(".reception-airport", config.reception.airportDistance);
+    setText(".reception-railway", config.reception.railwayDistance);
 
     const mapFrameReception = document.getElementById("google-map-frame-reception");
-    if (mapFrameReception && config.reception.googleMapsEmbedUrl) {
+    if (mapFrameReception && config.reception.googleMapsEmbedUrl && mapFrameReception.getAttribute("src") !== config.reception.googleMapsEmbedUrl) {
       mapFrameReception.src = config.reception.googleMapsEmbedUrl;
     }
 
@@ -150,6 +109,18 @@ function populateCoupleDetails(config) {
       directionsBtnReception.href = config.reception.directionsUrl;
     }
   }
+
+  // Update all venue helpline links consistently
+  const helplineEls = document.querySelectorAll(".venue-helpline");
+  helplineEls.forEach((helplineEl) => {
+    const inReception = Boolean(helplineEl.closest("#venue-panel-reception"));
+    const source = inReception && config.reception ? config.reception : config.venue;
+    if (!source || !source.helplinePhone) return;
+    helplineEl.textContent = `${source.helplineName || "Helpdesk"}: ${source.helplinePhone}`;
+    if (helplineEl.tagName === "A") {
+      helplineEl.href = `tel:${source.helplinePhone.replace(/\s+/g, "")}`;
+    }
+  });
 }
 
 function initCountdown(targetDateStr) {
@@ -163,6 +134,7 @@ function initCountdown(targetDateStr) {
   let prevHours = null;
   let prevMins = null;
   let prevSecs = null;
+  let timerId = null;
 
   function triggerTick(el) {
     if (!el) return;
@@ -180,6 +152,10 @@ function initCountdown(targetDateStr) {
       if (elHours) elHours.textContent = "00";
       if (elMins) elMins.textContent = "00";
       if (elSecs) elSecs.textContent = "00";
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
       return;
     }
 
@@ -227,7 +203,7 @@ function initCountdown(targetDateStr) {
   }
 
   update();
-  setInterval(update, 1000);
+  timerId = setInterval(update, 1000);
 
   // Tactile Spring Bounce on Tile Touch / Click (cleans up class on completion so ambient float resumes)
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -240,12 +216,14 @@ function initCountdown(targetDateStr) {
       void tile.offsetWidth;
       tile.classList.add("tile-tap-bounce");
 
-      const clearBounce = () => {
+      const clearBounce = (e) => {
+        if (e && e.target !== tile) return;
         tile.classList.remove("tile-tap-bounce");
+        tile.removeEventListener("animationend", clearBounce);
         clearTimeout(bounceFallbackTimer);
       };
-      tile.addEventListener("animationend", clearBounce, { once: true });
-      bounceFallbackTimer = setTimeout(clearBounce, 560);
+      tile.addEventListener("animationend", clearBounce);
+      bounceFallbackTimer = setTimeout(() => clearBounce(), 560);
 
       const num = tile.querySelector(".countdown-num");
       if (num) triggerTick(num);
@@ -261,7 +239,10 @@ function initCountdown(targetDateStr) {
 let audioStartTime = 0.0;
 let autoplayUnlockPending = false;
 let userControlledAudio = false;
+let hasAudioError = false;
+let lastSyncedPlaying = null;
 let cleanupAutoplayFallback = () => {};
+let refreshScrollOffsets = () => {};
 
 function getAudioTrackTitle() {
   return (window.WEDDING_CONFIG && window.WEDDING_CONFIG.audio && window.WEDDING_CONFIG.audio.title) || "Pesamale";
@@ -329,7 +310,7 @@ function initAudio(audioConfig) {
 
     // Ignore clicks on the music button itself so toggleWeddingAudio handles it cleanly without double-toggling
     const target = event.target instanceof Element ? event.target : null;
-    if (target && target.closest("#floating-music-toggle, #pill-play-btn")) {
+    if (target && target.closest("#floating-music-toggle")) {
       removeUnlockListeners();
       return;
     }
@@ -371,8 +352,9 @@ function initAudio(audioConfig) {
       }
     });
 
-    // Fallback loop back to start time when audio reaches end (2:54)
+    // Fallback loop back to start time when audio reaches end (2:54) if native loop isn't active
     audioEl.addEventListener("ended", () => {
+      if (audioEl.loop) return;
       try {
         audioEl.currentTime = audioStartTime;
         audioEl.play().catch(() => {});
@@ -381,6 +363,7 @@ function initAudio(audioConfig) {
 
     // Handle media loading/decoding errors gracefully without noisy errors or broken state
     audioEl.addEventListener("error", () => {
+      hasAudioError = true;
       removeUnlockListeners();
       syncMusicState(false);
     });
@@ -406,7 +389,7 @@ function initAudio(audioConfig) {
   // Attempt autoplay immediately on load; if blocked by browser policy, unlock on first user interaction
   if (audioEl && (!audioConfig || audioConfig.enabled !== false)) {
     startAudioSilently().then((started) => {
-      if (!started && !userControlledAudio && audioEl.paused) {
+      if (!started && !hasAudioError && !userControlledAudio && audioEl.paused) {
         armAutoplayFallback();
       }
     });
@@ -778,6 +761,7 @@ function initLightbox() {
         }
       };
       modalImg.onload = markLoaded;
+      modalImg.onerror = markLoaded;
       modalImg.src = url;
       if (modalImg.complete) {
         requestAnimationFrame(markLoaded);
@@ -805,10 +789,8 @@ function initLightbox() {
     if (!modal || !modalImg) return;
     lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
-    const parsedIdx = typeof galleryIndex === "number" && galleryIndex >= 0
-      ? galleryIndex
-      : galleryItems.findIndex((item) => item.url === url);
-    activeGalleryIndex = parsedIdx >= 0 && typeof galleryIndex === "number" && galleryIndex >= 0 ? parsedIdx : -1;
+    const hasExplicitIndex = typeof galleryIndex === "number" && galleryIndex >= 0 && galleryIndex < galleryItems.length;
+    activeGalleryIndex = hasExplicitIndex ? galleryIndex : -1;
 
     const activeItem = activeGalleryIndex >= 0 ? galleryItems[activeGalleryIndex] : null;
     updateGalleryControls();
@@ -817,11 +799,9 @@ function initLightbox() {
 
     modal.classList.add("active");
     if (closeBtn) {
-      void modal.offsetWidth;
-      closeBtn.focus();
-      setTimeout(() => {
+      requestAnimationFrame(() => {
         if (modal.classList.contains("active")) closeBtn.focus();
-      }, 60);
+      });
     }
   };
 
@@ -886,7 +866,7 @@ function initLightbox() {
       lbPointerStartX = e.clientX;
       lbPointerStartY = e.clientY;
     });
-    modal.addEventListener("mouseup", (e) => {
+    window.addEventListener("mouseup", (e) => {
       if (!lbPointerDown) return;
       lbPointerDown = false;
       const dx = e.clientX - lbPointerStartX;
@@ -1100,13 +1080,15 @@ Chethalloor & Kozhikode, Kerala`;
 
   // Copy Link in Modal (Smooth Tactile Inline Animation, No Intrusive Popups)
   if (copyModalLinkBtn) {
+    let modalCopyTimer = null;
     copyModalLinkBtn.addEventListener("click", () => {
       copyToClipboard(currentUrl).then(() => {
         const pillBar = document.querySelector(".share-link-pill-bar");
-        
+        clearTimeout(modalCopyTimer);
+
         copyModalLinkBtn.classList.add("copied");
         if (pillBar) pillBar.classList.add("copied-shimmer");
-        
+
         copyModalLinkBtn.innerHTML = `
           <span class="copy-btn-content">
             <svg class="check-icon w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1116,7 +1098,7 @@ Chethalloor & Kozhikode, Kerala`;
           </span>
         `;
 
-        setTimeout(() => {
+        modalCopyTimer = setTimeout(() => {
           copyModalLinkBtn.classList.remove("copied");
           if (pillBar) pillBar.classList.remove("copied-shimmer");
           copyModalLinkBtn.innerHTML = `
@@ -1129,25 +1111,27 @@ Chethalloor & Kozhikode, Kerala`;
           `;
         }, 2200);
       }).catch(() => {
-        copyModalLinkBtn.textContent = "Error copying";
+        showToast("Could not copy invitation link.");
       });
     });
   }
 
   // Copy Formatted Message (Smooth Inline State, No Popup)
   if (copyFormattedMsgBtn) {
+    let msgCopyTimer = null;
+    const textSpan = copyFormattedMsgBtn.querySelector("span");
+    const originalText = textSpan ? textSpan.textContent : "Copy Text";
     copyFormattedMsgBtn.addEventListener("click", () => {
       copyToClipboard(whatsappMessage).then(() => {
-        const textSpan = copyFormattedMsgBtn.querySelector("span");
-        const originalText = textSpan ? textSpan.textContent : "Copy Text";
+        clearTimeout(msgCopyTimer);
         if (textSpan) textSpan.textContent = "Copied! ✓";
         copyFormattedMsgBtn.classList.add("opacity-80");
-        setTimeout(() => {
+        msgCopyTimer = setTimeout(() => {
           if (textSpan) textSpan.textContent = originalText;
           copyFormattedMsgBtn.classList.remove("opacity-80");
         }, 2000);
       }).catch(() => {
-        // Fallback
+        showToast("Could not copy invitation message.");
       });
     });
   }
@@ -1236,6 +1220,7 @@ function switchVenueTab(tabName) {
     receptionPanel.classList.remove("active");
     weddingPanel.classList.add("active");
   }
+  refreshScrollOffsets();
 }
 window.switchVenueTab = switchVenueTab;
 
@@ -1245,18 +1230,23 @@ window.switchVenueTab = switchVenueTab;
 window.copyAddressText = function (type) {
   const isReception = type === "reception";
   const address = isReception
-    ? "Silver Palace Convention Centre, 7V94+Q3P, Velliparamba, Kozhikode, Kerala 673008"
-    : "Shifa Auditorium, Chethallur - Poovathani Road, Chethalloor, Thachanattukara, Kerala 678583";
+    ? (window.WEDDING_CONFIG?.reception?.venueAddress
+        ? `${window.WEDDING_CONFIG.reception.venueName}, ${window.WEDDING_CONFIG.reception.venueAddress}`
+        : "Silver Palace Convention Centre, 7V94+Q3P, Velliparamba, Kozhikode, Kerala 673008")
+    : (window.WEDDING_CONFIG?.venue?.address
+        ? `${window.WEDDING_CONFIG.venue.name}, ${window.WEDDING_CONFIG.venue.address}`
+        : "Shifa Auditorium, Chethallur - Poovathani Road, Chethalloor, Thachanattukara, Kerala 678583");
   const btn = document.getElementById(isReception ? "copy-btn-reception" : "copy-btn-wedding");
 
   copyToClipboard(address).then(() => {
     showToast("Address copied to clipboard! 📋");
     if (btn) {
-      const origText = btn.textContent;
+      if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+      clearTimeout(btn._copyResetTimer);
       btn.textContent = "Address Copied! ✓";
       btn.classList.add("bg-amber-100", "text-amber-950", "border-amber-400");
-      setTimeout(() => {
-        btn.textContent = origText;
+      btn._copyResetTimer = setTimeout(() => {
+        btn.textContent = btn.dataset.origLabel;
         btn.classList.remove("bg-amber-100", "text-amber-950", "border-amber-400");
       }, 2000);
     }
@@ -1273,10 +1263,11 @@ window.copyText = function (text) {
     showToast("Address copied to clipboard! 📋");
     const activeBtn = document.activeElement;
     if (activeBtn && activeBtn.tagName === "BUTTON") {
-      const orig = activeBtn.textContent;
+      if (!activeBtn.dataset.origLabel) activeBtn.dataset.origLabel = activeBtn.textContent;
+      clearTimeout(activeBtn._copyResetTimer);
       activeBtn.textContent = "Address Copied! ✓";
-      setTimeout(() => {
-        activeBtn.textContent = orig;
+      activeBtn._copyResetTimer = setTimeout(() => {
+        activeBtn.textContent = activeBtn.dataset.origLabel;
       }, 2000);
     }
   }).catch(() => {
@@ -1309,18 +1300,21 @@ function setHTML(selector, html) {
 }
 
 function setImage(selector, src) {
+  if (!src) return;
   document.querySelectorAll(selector).forEach((el) => {
-    if (src) el.src = src;
+    if (el.getAttribute("src") !== src) el.src = src;
   });
 }
 
 
 /**
- * Synchronize all music controls across the UI
+ * Synchronize music control state across the UI
  */
 function syncMusicState(isPlaying) {
+  if (lastSyncedPlaying === isPlaying) return;
+  lastSyncedPlaying = isPlaying;
+
   const floatingToggle = document.getElementById("floating-music-toggle");
-  const playBtn = document.getElementById("pill-play-btn");
   const trackTitle = getAudioTrackTitle();
 
   if (floatingToggle) {
@@ -1342,36 +1336,21 @@ function syncMusicState(isPlaying) {
       ? `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`
       : `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
   }
-
-  if (playBtn) {
-    playBtn.classList.toggle("playing", isPlaying);
-    playBtn.innerHTML = isPlaying 
-      ? `<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg><span class="pill-play-label">Pause</span>`
-      : `<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg><span class="pill-play-label">Play Melody</span>`;
-  }
 }
 
 /**
  * Tactile micro-animation feedback on music button click (no popups)
  */
 function triggerMusicTapFeedback(triggerEl) {
-  const elements = triggerEl
-    ? [triggerEl]
-    : [
-        document.getElementById("floating-music-toggle"),
-        document.getElementById("pill-play-btn")
-      ];
-
-  elements.forEach((el) => {
-    if (!el) return;
+  const el = triggerEl || document.getElementById("floating-music-toggle");
+  if (!el) return;
+  el.classList.remove("music-tap-active");
+  // Force DOM reflow to restart CSS animation cleanly
+  void el.offsetWidth;
+  el.classList.add("music-tap-active");
+  setTimeout(() => {
     el.classList.remove("music-tap-active");
-    // Force DOM reflow to restart CSS animation cleanly
-    void el.offsetWidth;
-    el.classList.add("music-tap-active");
-    setTimeout(() => {
-      el.classList.remove("music-tap-active");
-    }, 550);
-  });
+  }, 550);
 }
 
 /**
@@ -1422,36 +1401,51 @@ function toggleWeddingAudio(triggerEl) {
 }
 
 /**
- * Minimal & Creative Floating Island Header ("The Royal Kasavu Capsule")
+ * Floating Header Navigation & Scroll Spy
  */
 function initFloatingHeader() {
   const siteHeader = document.getElementById("site-header");
-  const navMusicPill = document.getElementById("nav-music-pill");
   const mobileToggle = document.getElementById("mobile-menu-toggle");
   const mobileDrawer = document.getElementById("mobile-nav-drawer");
-  const sections = document.querySelectorAll("section[id]");
-  const navLinks = document.querySelectorAll(".desktop-nav .nav-item, .desktop-nav-links .nav-link, .mobile-sheet-link");
+  const navLinks = document.querySelectorAll(".desktop-nav .nav-item, .mobile-sheet-link");
 
   if (!siteHeader) return;
 
-  // 1 & 2. High-performance Cached RAF scroll controller (Zero DOM layout queries during scroll)
+  const navSectionIds = new Set(
+    Array.from(navLinks)
+      .map((l) => (l.getAttribute("href") || "").replace(/^#/, ""))
+      .filter(Boolean)
+  );
+  const trackedSections = Array.from(document.querySelectorAll("section[id]")).filter((sec) =>
+    navSectionIds.has(sec.id)
+  );
+
   let isScrollTicking = false;
   let isHeaderScrolled = false;
   let activeSectionId = "hero";
-
-  // Pre-cache section offsets to eliminate synchronous reflows inside scroll handler
   let cachedSectionOffsets = [];
+  let resizeOffsetRaf = null;
+
   function updateSectionOffsets() {
-    cachedSectionOffsets = [];
-    sections.forEach((sec) => {
-      cachedSectionOffsets.push({
-        id: sec.id,
-        top: sec.offsetTop
-      });
-    });
+    cachedSectionOffsets = trackedSections.map((sec) => ({
+      id: sec.id,
+      top: sec.offsetTop
+    }));
   }
+  refreshScrollOffsets = updateSectionOffsets;
   updateSectionOffsets();
-  window.addEventListener("resize", updateSectionOffsets, { passive: true });
+
+  window.addEventListener(
+    "resize",
+    () => {
+      if (resizeOffsetRaf) return;
+      resizeOffsetRaf = requestAnimationFrame(() => {
+        resizeOffsetRaf = null;
+        updateSectionOffsets();
+      });
+    },
+    { passive: true }
+  );
   window.addEventListener("load", updateSectionOffsets, { passive: true });
 
   function handleScrollFrame() {
@@ -1511,15 +1505,7 @@ function initFloatingHeader() {
     });
   });
 
-  // 3. Interactive live soundwave pill
-  if (navMusicPill) {
-    navMusicPill.addEventListener("click", (e) => {
-      e.preventDefault();
-      toggleWeddingAudio(navMusicPill);
-    });
-  }
-
-  // 4. Modern Dynamic Mobile Menu Drawer / Sheet Toggle
+  // Close drawer on navigation link or action button click
   if (mobileToggle && mobileDrawer) {
     mobileToggle.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -1702,6 +1688,20 @@ function initScrollCascade() {
       revealBatch(initialVisible);
     }
 
+    // Disconnect observer and idle scroll listener once every element is revealed
+    let scrollIdleHandler = null;
+    function checkAllRevealedCleanup() {
+      const heroDone = !heroPhoto || !heroPhoto.classList.contains("hero-photo-pending") || heroPhoto.classList.contains("hero-photo-in");
+      const targetsDone = revealTargets.every((el) => el.classList.contains("revealed"));
+      if (heroDone && targetsDone) {
+        itemObserver.disconnect();
+        if (scrollIdleHandler) {
+          window.removeEventListener("scroll", scrollIdleHandler);
+          scrollIdleHandler = null;
+        }
+      }
+    }
+
     const itemObserver = new IntersectionObserver(
       (entries) => {
         const entering = [];
@@ -1713,6 +1713,7 @@ function initScrollCascade() {
         });
         if (entering.length) {
           revealBatch(entering);
+          checkAllRevealedCleanup();
         }
       },
       {
@@ -1722,12 +1723,12 @@ function initScrollCascade() {
     );
 
     deferred.forEach((el) => itemObserver.observe(el));
+    checkAllRevealedCleanup();
 
     // Safety sweep on scroll idle to ensure fast flicks or anchor jumps never leave an element hidden
-    let safetyTimer = null;
-    window.addEventListener(
-      "scroll",
-      () => {
+    if (deferred.length || (heroPhoto && heroPhoto.classList.contains("hero-photo-pending"))) {
+      let safetyTimer = null;
+      scrollIdleHandler = () => {
         clearTimeout(safetyTimer);
         safetyTimer = setTimeout(() => {
           const missed = [];
@@ -1749,10 +1750,11 @@ function initScrollCascade() {
           if (missed.length) {
             revealBatch(missed);
           }
+          checkAllRevealedCleanup();
         }, 110);
-      },
-      { passive: true }
-    );
+      };
+      window.addEventListener("scroll", scrollIdleHandler, { passive: true });
+    }
   } catch (err) {
     // Progressive fallback: ensure all content stays visible if an unexpected error occurs
     document.documentElement.classList.remove("js-cascade");
@@ -1994,17 +1996,15 @@ function initGalleryCarousel() {
     const forwardDiff = (targetLogical - currentLogical + realCount) % realCount;
     const backwardDiff = (currentLogical - targetLogical + realCount) % realCount;
 
-    let targetTrackIdx = CLONE_COUNT + targetLogical;
+    let targetTrackIdx;
     if (forwardDiff <= backwardDiff) {
-      const candidate = currentTrackIdx + forwardDiff;
-      if (candidate <= allSlides.length - 2) {
-        targetTrackIdx = candidate;
-      }
+      let candidate = currentTrackIdx + forwardDiff;
+      if (candidate > allSlides.length - 2) candidate -= realCount;
+      targetTrackIdx = candidate;
     } else {
-      const candidate = currentTrackIdx - backwardDiff;
-      if (candidate >= 1) {
-        targetTrackIdx = candidate;
-      }
+      let candidate = currentTrackIdx - backwardDiff;
+      if (candidate < 1) candidate += realCount;
+      targetTrackIdx = candidate;
     }
 
     queuedDelta = 0;
@@ -2081,11 +2081,13 @@ function initGalleryCarousel() {
 
     // Capture live interpolated position if grabbed mid-glide without jumping
     const liveX = isTransitioning ? getLiveTranslateX() : currentX;
-    isTransitioning = false;
-    track.classList.add("is-instant");
-    setTranslateX(liveX);
-    void track.offsetHeight;
-    track.classList.remove("is-instant");
+    if (isTransitioning) {
+      isTransitioning = false;
+      track.classList.add("is-instant");
+      setTranslateX(liveX);
+      void track.offsetHeight;
+      track.classList.remove("is-instant");
+    }
 
     // Re-center into middle real band silently if near outer clone margin before dragging
     let nearest = getNearestIndexForX(liveX);
@@ -2150,14 +2152,18 @@ function initGalleryCarousel() {
     const minSafeX = getTargetX(allSlides.length - 2);
 
     if (cycleSpan > 0) {
-      if (nextX > maxSafeX) {
+      let wraps = 0;
+      while (nextX > maxSafeX && wraps < 3) {
         dragBaseX -= cycleSpan;
         nextX -= cycleSpan;
         dragStartIdx += realCount;
-      } else if (nextX < minSafeX) {
+        wraps++;
+      }
+      while (nextX < minSafeX && wraps < 3) {
         dragBaseX += cycleSpan;
         nextX += cycleSpan;
         dragStartIdx -= realCount;
+        wraps++;
       }
     }
 
