@@ -254,28 +254,109 @@ function initCountdown(targetDateStr) {
 }
 
 /**
- * Audio Player Setup ("Apna Bana Le")
+ * Audio Player Setup ("Pesamale", trimmed 0:11 to 3:05)
+ * Attempts automatic playback from the beginning on page load, and falls back
+ * silently to starting on the first visitor interaction if browser autoplay is blocked.
  */
 let audioStartTime = 0.0;
+let autoplayUnlockPending = false;
+let userControlledAudio = false;
+let cleanupAutoplayFallback = () => {};
+
+function getAudioTrackTitle() {
+  return (window.WEDDING_CONFIG && window.WEDDING_CONFIG.audio && window.WEDDING_CONFIG.audio.title) || "Pesamale";
+}
 
 function initAudio(audioConfig) {
   const audioEl = document.getElementById("wedding-audio");
   const musicToggle = document.getElementById("floating-music-toggle");
+  const trackTitle = (audioConfig && audioConfig.title) || getAudioTrackTitle();
 
   if (audioConfig && typeof audioConfig.startTime === "number") {
     audioStartTime = audioConfig.startTime;
   }
 
+  let justUnlockedByTouch = false;
+
+  const removeUnlockListeners = () => {
+    document.removeEventListener("touchend", handleFirstInteraction, true);
+    document.removeEventListener("click", handleFirstInteraction, true);
+    document.removeEventListener("keydown", handleFirstInteraction, true);
+    autoplayUnlockPending = false;
+  };
+  cleanupAutoplayFallback = removeUnlockListeners;
+
+  function cueToStartIfNeeded() {
+    if (!audioEl) return;
+    try {
+      if (audioEl.currentTime < audioStartTime) {
+        audioEl.currentTime = audioStartTime;
+      }
+    } catch (e) {}
+  }
+
+  function startAudioSilently() {
+    if (!audioEl || !audioEl.paused || userControlledAudio) return Promise.resolve(false);
+    cueToStartIfNeeded();
+    try {
+      const playPromise = audioEl.play();
+      if (playPromise !== undefined) {
+        return playPromise
+          .then(() => {
+            removeUnlockListeners();
+            syncMusicState(true);
+            return true;
+          })
+          .catch(() => {
+            syncMusicState(false);
+            return false;
+          });
+      }
+      removeUnlockListeners();
+      syncMusicState(!audioEl.paused);
+      return Promise.resolve(!audioEl.paused);
+    } catch (e) {
+      syncMusicState(false);
+      return Promise.resolve(false);
+    }
+  }
+
+  function handleFirstInteraction(event) {
+    if (!autoplayUnlockPending || userControlledAudio || !audioEl) {
+      removeUnlockListeners();
+      return;
+    }
+
+    // Ignore clicks on the music button itself so toggleWeddingAudio handles it cleanly without double-toggling
+    const target = event.target instanceof Element ? event.target : null;
+    if (target && target.closest("#floating-music-toggle, #pill-play-btn")) {
+      removeUnlockListeners();
+      return;
+    }
+
+    if (event.type === "touchend") {
+      justUnlockedByTouch = true;
+      setTimeout(() => {
+        justUnlockedByTouch = false;
+      }, 450);
+    } else if (event.type === "click" && justUnlockedByTouch) {
+      return;
+    }
+
+    startAudioSilently();
+  }
+
+  function armAutoplayFallback() {
+    if (autoplayUnlockPending || userControlledAudio) return;
+    autoplayUnlockPending = true;
+    document.addEventListener("touchend", handleFirstInteraction, { capture: true, passive: true });
+    document.addEventListener("click", handleFirstInteraction, { capture: true, passive: true });
+    document.addEventListener("keydown", handleFirstInteraction, { capture: true, passive: true });
+  }
+
   if (audioEl) {
     // When audio metadata is loaded, cue immediately to start time
     audioEl.addEventListener("loadedmetadata", () => {
-      try {
-        audioEl.currentTime = audioStartTime;
-      } catch (e) {}
-    });
-
-    // When ready to play, ensure it cues to start time
-    audioEl.addEventListener("canplay", () => {
       try {
         if (audioEl.paused && audioEl.currentTime < audioStartTime) {
           audioEl.currentTime = audioStartTime;
@@ -283,7 +364,14 @@ function initAudio(audioConfig) {
       } catch (e) {}
     });
 
-    // When audio reaches end (1:50), loop back to beginning seamlessly
+    // When ready to play, ensure it cues cleanly
+    audioEl.addEventListener("canplay", () => {
+      if (audioEl.paused) {
+        cueToStartIfNeeded();
+      }
+    });
+
+    // Fallback loop back to start time when audio reaches end (2:54)
     audioEl.addEventListener("ended", () => {
       try {
         audioEl.currentTime = audioStartTime;
@@ -291,8 +379,15 @@ function initAudio(audioConfig) {
       } catch (e) {}
     });
 
+    // Handle media loading/decoding errors gracefully without noisy errors or broken state
+    audioEl.addEventListener("error", () => {
+      removeUnlockListeners();
+      syncMusicState(false);
+    });
+
     // Keep UI synchronized with audio element events
     audioEl.addEventListener("play", () => {
+      removeUnlockListeners();
       syncMusicState(true);
     });
     audioEl.addEventListener("pause", () => {
@@ -301,10 +396,19 @@ function initAudio(audioConfig) {
   }
 
   if (musicToggle) {
-    musicToggle.setAttribute("title", "Play 'Apna Bana Le' Melody");
-    musicToggle.setAttribute("data-tooltip", "Play 'Apna Bana Le'");
+    musicToggle.setAttribute("title", `Play '${trackTitle}' Melody`);
+    musicToggle.setAttribute("data-tooltip", `Play '${trackTitle}'`);
     musicToggle.addEventListener("click", () => {
       toggleWeddingAudio(musicToggle);
+    });
+  }
+
+  // Attempt autoplay immediately on load; if blocked by browser policy, unlock on first user interaction
+  if (audioEl && (!audioConfig || audioConfig.enabled !== false)) {
+    startAudioSilently().then((started) => {
+      if (!started && !userControlledAudio && audioEl.paused) {
+        armAutoplayFallback();
+      }
     });
   }
 }
@@ -1217,6 +1321,7 @@ function setImage(selector, src) {
 function syncMusicState(isPlaying) {
   const floatingToggle = document.getElementById("floating-music-toggle");
   const playBtn = document.getElementById("pill-play-btn");
+  const trackTitle = getAudioTrackTitle();
 
   if (floatingToggle) {
     floatingToggle.classList.toggle("playing", isPlaying);
@@ -1227,11 +1332,11 @@ function syncMusicState(isPlaying) {
     );
     floatingToggle.setAttribute(
       "title",
-      isPlaying ? "Pause 'Apna Bana Le' Melody" : "Play 'Apna Bana Le' Melody"
+      isPlaying ? `Pause '${trackTitle}' Melody` : `Play '${trackTitle}' Melody`
     );
     floatingToggle.setAttribute(
       "data-tooltip",
-      isPlaying ? "Pause 'Apna Bana Le'" : "Play 'Apna Bana Le'"
+      isPlaying ? `Pause '${trackTitle}'` : `Play '${trackTitle}'`
     );
     floatingToggle.innerHTML = isPlaying
       ? `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`
@@ -1270,11 +1375,14 @@ function triggerMusicTapFeedback(triggerEl) {
 }
 
 /**
- * Universal toggle for wedding melody ("Apna Bana Le" from Bhediya)
- * Direct, instantaneous HTML5 audio playback (duration: 1:50)
+ * Universal toggle for wedding melody
+ * Direct, instantaneous HTML5 audio playback
  */
 function toggleWeddingAudio(triggerEl) {
   const audioEl = document.getElementById("wedding-audio");
+  const trackTitle = getAudioTrackTitle();
+  userControlledAudio = true;
+  cleanupAutoplayFallback();
   triggerMusicTapFeedback(triggerEl);
 
   if (!audioEl) return;
@@ -1286,26 +1394,30 @@ function toggleWeddingAudio(triggerEl) {
     return;
   }
 
-  // 2. Cue to start time if starting from beginning
+  // 2. Cue to start time if starting from beginning; resume from currentTime otherwise
   try {
-    if (audioEl.currentTime < audioStartTime || audioEl.currentTime === 0) {
+    if (audioEl.currentTime < audioStartTime) {
       audioEl.currentTime = audioStartTime;
     }
   } catch (e) {}
 
-  // 3. Play audio
-  const playPromise = audioEl.play();
-  if (playPromise !== undefined) {
-    playPromise
-      .then(() => {
-        syncMusicState(true);
-        if (typeof showToast === "function") {
-          showToast("🎵 Playing: Apna Bana Le (Bhediya)");
-        }
-      })
-      .catch((err) => {
-        console.warn("Audio playback prompt error:", err);
-      });
+  // 3. Play or resume audio gracefully
+  try {
+    const playPromise = audioEl.play();
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          syncMusicState(true);
+          if (typeof showToast === "function") {
+            showToast(`🎵 Playing: ${trackTitle}`);
+          }
+        })
+        .catch(() => {
+          syncMusicState(false);
+        });
+    }
+  } catch (e) {
+    syncMusicState(false);
   }
 }
 

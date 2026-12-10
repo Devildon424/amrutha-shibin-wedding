@@ -220,19 +220,19 @@ const WEDDING_CONFIG = {
     }
   ],
 
-  // Traditional & Romantic Audio
+  // Wedding Background Audio
   audio: {
     enabled: true,
-    title: "Apna Bana Le",
-    song: "Apna Bana Le",
-    movie: "Bhediya",
-    artist: "Arijit Singh & Sachin-Jigar",
-    composer: "Sachin-Jigar",
-    startTime: 0, // Starts from beginning (duration: 1:50)
-    duration: "1:50",
-    url: "assets/apna-bana-le.m4a",
-    webmUrl: "assets/apna-bana-le.webm",
-    mp3Url: "assets/apna-bana-le.mp3"
+    title: "Pesamale",
+    song: "Pesamale",
+    movie: "Tamil Indie Pop",
+    artist: "Siri Xander",
+    composer: "Siri Xander",
+    startTime: 0, // Pre-trimmed from 0:11 to 3:05 (duration: 2:54)
+    duration: "2:54",
+    url: "assets/pesamale.m4a",
+    webmUrl: "assets/pesamale.webm",
+    mp3Url: "assets/pesamale.mp3"
   },
 
   // Seed Blessings / Guestbook
