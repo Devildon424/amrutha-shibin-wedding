@@ -234,10 +234,11 @@ function initCountdown(targetDateStr) {
 /**
  * Audio Player Setup ("Pesamale", trimmed 0:11 to 3:05)
  * Attempts automatic playback from the beginning on page load, and falls back
- * silently to starting on the first visitor interaction if browser autoplay is blocked.
+ * gracefully to starting directly within the first user interaction if blocked.
  */
 let audioStartTime = 0.0;
 let autoplayUnlockPending = false;
+let autoplayBlockedVisual = false;
 let userControlledAudio = false;
 let hasAudioError = false;
 let lastSyncedPlaying = null;
@@ -251,24 +252,39 @@ function getAudioTrackTitle() {
 function initAudio(audioConfig) {
   const audioEl = document.getElementById("wedding-audio");
   const musicToggle = document.getElementById("floating-music-toggle");
+  if (!audioEl || audioEl.dataset.audioInitialized === "true") return;
+  audioEl.dataset.audioInitialized = "true";
+
   const trackTitle = (audioConfig && audioConfig.title) || getAudioTrackTitle();
 
   if (audioConfig && typeof audioConfig.startTime === "number") {
     audioStartTime = audioConfig.startTime;
   }
 
-  let justUnlockedByTouch = false;
+  function setBlockedVisual(blocked) {
+    autoplayBlockedVisual = Boolean(blocked);
+    if (!musicToggle) return;
+    musicToggle.classList.toggle("autoplay-blocked", autoplayBlockedVisual);
+    if (autoplayBlockedVisual && audioEl.paused) {
+      musicToggle.setAttribute("title", `Tap anywhere to play '${trackTitle}'`);
+      musicToggle.setAttribute("data-tooltip", `Tap to play '${trackTitle}'`);
+    } else if (audioEl.paused) {
+      musicToggle.setAttribute("title", `Play '${trackTitle}' Melody`);
+      musicToggle.setAttribute("data-tooltip", `Play '${trackTitle}'`);
+    }
+  }
 
   const removeUnlockListeners = () => {
     document.removeEventListener("touchend", handleFirstInteraction, true);
     document.removeEventListener("click", handleFirstInteraction, true);
     document.removeEventListener("keydown", handleFirstInteraction, true);
     autoplayUnlockPending = false;
+    setBlockedVisual(false);
   };
   cleanupAutoplayFallback = removeUnlockListeners;
 
   function cueToStartIfNeeded() {
-    if (!audioEl) return;
+    if (audioStartTime <= 0 || audioEl.readyState < 1) return;
     try {
       if (audioEl.currentTime < audioStartTime) {
         audioEl.currentTime = audioStartTime;
@@ -276,8 +292,10 @@ function initAudio(audioConfig) {
     } catch (e) {}
   }
 
-  function startAudioSilently() {
-    if (!audioEl || !audioEl.paused || userControlledAudio) return Promise.resolve(false);
+  function playFromGestureOrAutoplay(isInitialAutoplay) {
+    if (!audioEl.paused || hasAudioError || (userControlledAudio && isInitialAutoplay)) {
+      return Promise.resolve(!audioEl.paused);
+    }
     cueToStartIfNeeded();
     try {
       const playPromise = audioEl.play();
@@ -288,13 +306,19 @@ function initAudio(audioConfig) {
             syncMusicState(true);
             return true;
           })
-          .catch(() => {
+          .catch((err) => {
+            if (err && err.name === "NotSupportedError") {
+              hasAudioError = true;
+              removeUnlockListeners();
+            }
             syncMusicState(false);
             return false;
           });
       }
-      removeUnlockListeners();
-      syncMusicState(!audioEl.paused);
+      if (!audioEl.paused) {
+        removeUnlockListeners();
+        syncMusicState(true);
+      }
       return Promise.resolve(!audioEl.paused);
     } catch (e) {
       syncMusicState(false);
@@ -303,80 +327,76 @@ function initAudio(audioConfig) {
   }
 
   function handleFirstInteraction(event) {
-    if (!autoplayUnlockPending || userControlledAudio || !audioEl) {
+    if (!autoplayUnlockPending || userControlledAudio || hasAudioError) {
       removeUnlockListeners();
       return;
     }
 
-    // Ignore clicks on the music button itself so toggleWeddingAudio handles it cleanly without double-toggling
+    // If already playing synchronously from an earlier event in this tap, clean up
+    if (!audioEl.paused) {
+      removeUnlockListeners();
+      syncMusicState(true);
+      return;
+    }
+
+    // Let the floating music button handle clicks on itself via toggleWeddingAudio (prevents play->pause double toggle)
     const target = event.target instanceof Element ? event.target : null;
     if (target && target.closest("#floating-music-toggle")) {
       removeUnlockListeners();
       return;
     }
 
-    if (event.type === "touchend") {
-      justUnlockedByTouch = true;
-      setTimeout(() => {
-        justUnlockedByTouch = false;
-      }, 450);
-    } else if (event.type === "click" && justUnlockedByTouch) {
-      return;
-    }
-
-    startAudioSilently();
+    // Call audioEl.play() directly and synchronously inside the user interaction event
+    playFromGestureOrAutoplay(false);
   }
 
   function armAutoplayFallback() {
-    if (autoplayUnlockPending || userControlledAudio) return;
+    if (autoplayUnlockPending || userControlledAudio || hasAudioError || !audioEl.paused) return;
     autoplayUnlockPending = true;
+    setBlockedVisual(true);
     document.addEventListener("touchend", handleFirstInteraction, { capture: true, passive: true });
     document.addEventListener("click", handleFirstInteraction, { capture: true, passive: true });
     document.addEventListener("keydown", handleFirstInteraction, { capture: true, passive: true });
   }
 
-  if (audioEl) {
-    // When audio metadata is loaded, cue immediately to start time
-    audioEl.addEventListener("loadedmetadata", () => {
-      try {
-        if (audioEl.paused && audioEl.currentTime < audioStartTime) {
-          audioEl.currentTime = audioStartTime;
-        }
-      } catch (e) {}
-    });
+  // Cue to non-zero start time once metadata/media is ready
+  audioEl.addEventListener("loadedmetadata", () => {
+    if (audioEl.paused) cueToStartIfNeeded();
+  });
 
-    // When ready to play, ensure it cues cleanly
-    audioEl.addEventListener("canplay", () => {
-      if (audioEl.paused) {
-        cueToStartIfNeeded();
-      }
-    });
+  audioEl.addEventListener("canplay", () => {
+    if (audioEl.paused) cueToStartIfNeeded();
+  });
 
-    // Fallback loop back to start time when audio reaches end (2:54) if native loop isn't active
-    audioEl.addEventListener("ended", () => {
-      if (audioEl.loop) return;
-      try {
-        audioEl.currentTime = audioStartTime;
-        audioEl.play().catch(() => {});
-      } catch (e) {}
-    });
+  // Fallback loop back to start time when audio reaches end (2:54) if native loop isn't active
+  audioEl.addEventListener("ended", () => {
+    if (audioEl.loop) return;
+    try {
+      audioEl.currentTime = audioStartTime;
+      audioEl.play().catch(() => {});
+    } catch (e) {}
+  });
 
-    // Handle media loading/decoding errors gracefully without noisy errors or broken state
-    audioEl.addEventListener("error", () => {
-      hasAudioError = true;
-      removeUnlockListeners();
-      syncMusicState(false);
-    });
-
-    // Keep UI synchronized with audio element events
-    audioEl.addEventListener("play", () => {
-      removeUnlockListeners();
-      syncMusicState(true);
-    });
-    audioEl.addEventListener("pause", () => {
-      syncMusicState(false);
-    });
+  // Handle media loading/decoding errors on both <audio> and final <source> gracefully
+  const handleAudioLoadError = () => {
+    hasAudioError = true;
+    removeUnlockListeners();
+    syncMusicState(false);
+  };
+  audioEl.addEventListener("error", handleAudioLoadError);
+  const sources = audioEl.querySelectorAll("source");
+  if (sources.length) {
+    sources[sources.length - 1].addEventListener("error", handleAudioLoadError);
   }
+
+  // Keep UI synchronized with actual audio element events
+  audioEl.addEventListener("play", () => {
+    removeUnlockListeners();
+    syncMusicState(true);
+  });
+  audioEl.addEventListener("pause", () => {
+    syncMusicState(false);
+  });
 
   if (musicToggle) {
     musicToggle.setAttribute("title", `Play '${trackTitle}' Melody`);
@@ -386,9 +406,9 @@ function initAudio(audioConfig) {
     });
   }
 
-  // Attempt autoplay immediately on load; if blocked by browser policy, unlock on first user interaction
-  if (audioEl && (!audioConfig || audioConfig.enabled !== false)) {
-    startAudioSilently().then((started) => {
+  // Single autoplay attempt on page load; gracefully arm first-interaction fallback if blocked
+  if (!audioConfig || audioConfig.enabled !== false) {
+    playFromGestureOrAutoplay(true).then((started) => {
       if (!started && !hasAudioError && !userControlledAudio && audioEl.paused) {
         armAutoplayFallback();
       }
@@ -1311,31 +1331,43 @@ function setImage(selector, src) {
  * Synchronize music control state across the UI
  */
 function syncMusicState(isPlaying) {
-  if (lastSyncedPlaying === isPlaying) return;
-  lastSyncedPlaying = isPlaying;
-
   const floatingToggle = document.getElementById("floating-music-toggle");
   const trackTitle = getAudioTrackTitle();
 
   if (floatingToggle) {
     floatingToggle.classList.toggle("playing", isPlaying);
-    floatingToggle.setAttribute("aria-pressed", String(isPlaying));
-    floatingToggle.setAttribute(
-      "aria-label",
-      isPlaying ? "Pause wedding background music" : "Play wedding background music"
-    );
+    if (isPlaying) {
+      floatingToggle.classList.remove("autoplay-blocked");
+    }
+    if (lastSyncedPlaying !== isPlaying) {
+      floatingToggle.setAttribute("aria-pressed", String(isPlaying));
+      floatingToggle.setAttribute(
+        "aria-label",
+        isPlaying ? "Pause wedding background music" : "Play wedding background music"
+      );
+      floatingToggle.innerHTML = isPlaying
+        ? `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`
+        : `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
+    }
     floatingToggle.setAttribute(
       "title",
-      isPlaying ? `Pause '${trackTitle}' Melody` : `Play '${trackTitle}' Melody`
+      isPlaying
+        ? `Pause '${trackTitle}' Melody`
+        : autoplayBlockedVisual
+          ? `Tap anywhere to play '${trackTitle}'`
+          : `Play '${trackTitle}' Melody`
     );
     floatingToggle.setAttribute(
       "data-tooltip",
-      isPlaying ? `Pause '${trackTitle}'` : `Play '${trackTitle}'`
+      isPlaying
+        ? `Pause '${trackTitle}'`
+        : autoplayBlockedVisual
+          ? `Tap to play '${trackTitle}'`
+          : `Play '${trackTitle}'`
     );
-    floatingToggle.innerHTML = isPlaying
-      ? `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`
-      : `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`;
   }
+
+  lastSyncedPlaying = isPlaying;
 }
 
 /**
@@ -1373,12 +1405,14 @@ function toggleWeddingAudio(triggerEl) {
     return;
   }
 
-  // 2. Cue to start time if starting from beginning; resume from currentTime otherwise
-  try {
-    if (audioEl.currentTime < audioStartTime) {
-      audioEl.currentTime = audioStartTime;
-    }
-  } catch (e) {}
+  // 2. Cue to start time only when configured offset is positive; otherwise resume from currentTime
+  if (audioStartTime > 0 && audioEl.readyState >= 1) {
+    try {
+      if (audioEl.currentTime < audioStartTime) {
+        audioEl.currentTime = audioStartTime;
+      }
+    } catch (e) {}
+  }
 
   // 3. Play or resume audio gracefully
   try {
@@ -1393,6 +1427,9 @@ function toggleWeddingAudio(triggerEl) {
         })
         .catch(() => {
           syncMusicState(false);
+          if (typeof showToast === "function") {
+            showToast("Unable to play background music right now.");
+          }
         });
     }
   } catch (e) {

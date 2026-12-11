@@ -2101,6 +2101,22 @@ footer svg.text-rose-500 {
   box-shadow: 0 0 18px rgba(217, 119, 6, 0.45);
 }
 
+/* Subtle visual invite cue when browser autoplay is blocked until first interaction */
+.floating-music-btn.autoplay-blocked {
+  border-color: rgba(217, 119, 6, 0.72);
+  box-shadow: 0 10px 26px rgba(180, 83, 9, 0.22);
+}
+
+.floating-music-btn.autoplay-blocked::after {
+  animation: music-invite-halo 2.6s ease-out infinite;
+}
+
+@keyframes music-invite-halo {
+  0% { opacity: 0.65; transform: scale(1); }
+  70% { opacity: 0; transform: scale(1.36); }
+  100% { opacity: 0; transform: scale(1.36); }
+}
+
 .floating-music-btn.music-tap-active {
   animation: music-spring-pulse 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards !important;
 }
@@ -3128,6 +3144,11 @@ footer svg.text-rose-500 {
   }
   .tilted-romantic-quote {
     transform: rotate(-3deg) !important;
+  }
+  .floating-music-btn.autoplay-blocked::after,
+  .floating-music-btn.music-tap-active::after {
+    animation: none !important;
+    opacity: 0 !important;
   }
   #petals-canvas {
     display: none !important;
